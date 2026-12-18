@@ -1,4 +1,8 @@
 using System;
+#if UNITY_EDITOR && !COMPILER_UDONSHARP
+using System.Text;
+#endif
+using System.Text.RegularExpressions;
 using UnityEngine;
 using VRC.SDKBase;
 using JLChnToZ.VRC.Foundation;
@@ -25,7 +29,8 @@ namespace JLChnToZ.VRC.VVMW {
         protected bool isActive, isReady, isPaused;
         protected Texture texture;
         protected VRCUrl currentUrl;
-        [HideInInspector, SerializeField] protected string[] trustedUrlDomains = new string[0]; // This list will be fetched on build, via VRChat SDK
+        [HideInInspector, SerializeField] protected string trustedUrlRegexPattern = "";
+        Regex trustedUrlRegex;
         [LocalizedLabel]
 #if COMPILER_UDONSHARP
         public
@@ -166,18 +171,9 @@ namespace JLChnToZ.VRC.VVMW {
         internal protected
 #endif
         bool IsCurrentUrlTrusted() {
-            if (VRCUrl.IsNullOrEmpty(currentUrl)) return false;
-            var url = currentUrl.Get();
-            int domainStartIndex = url.IndexOf("://");
-            if (domainStartIndex < 0) return false;
-            domainStartIndex += 3;
-            int endIndex = url.IndexOf('/', domainStartIndex);
-            if (endIndex < 0) return false;
-            int startIndex = url.LastIndexOf('.', endIndex - 1, endIndex - domainStartIndex - 1);
-            if (startIndex < 0) return false;
-            startIndex = url.LastIndexOf('.', startIndex - 1, startIndex - domainStartIndex - 1);
-            if (startIndex < 0) startIndex = domainStartIndex;
-            return Array.IndexOf(trustedUrlDomains, url.Substring(startIndex + 1, endIndex - startIndex - 1)) >= 0;
+            if (VRCUrl.IsNullOrEmpty(currentUrl) || string.IsNullOrEmpty(trustedUrlRegexPattern)) return false;
+            if (trustedUrlRegex == null) trustedUrlRegex = new Regex(trustedUrlRegexPattern, RegexOptions.Compiled | RegexOptions.IgnoreCase);
+            return trustedUrlRegex.IsMatch(currentUrl.Get());
         }
 
 #if COMPILER_UDONSHARP
@@ -208,6 +204,42 @@ namespace JLChnToZ.VRC.VVMW {
         void ISelfPreProcess.PreProcess() => PreProcess();
 
         protected virtual void PreProcess() { }
+
+        protected void ApplyTrustedUrlRegex(TrustedUrlTypes urlType) {
+            if (!Utilities.IsValid(applyTurstedUrl)) return;
+            string[] trustedUrlDomains = null;
+            applyTurstedUrl(urlType, ref trustedUrlDomains);
+            if (trustedUrlDomains == null || trustedUrlDomains.Length == 0) {
+                trustedUrlRegexPattern = "";
+                trustedUrlRegex = null;
+                return;
+            }
+            var pattern = new StringBuilder(@"(?i)^[a-z][a-z0-9+.-]*://(?:");
+            var exactDomains = new StringBuilder();
+            var wildcardDomains = new StringBuilder();
+            bool hasExactDomain = false, hasWildcardDomain = false;
+            foreach (var domain in trustedUrlDomains) {
+                if (string.IsNullOrWhiteSpace(domain)) continue;
+                var normalizedDomain = domain.Trim().TrimEnd('.');
+                bool allowSubdomains = normalizedDomain.StartsWith("*.", StringComparison.Ordinal);
+                if (allowSubdomains) normalizedDomain = normalizedDomain.Substring(2);
+                if (string.IsNullOrEmpty(normalizedDomain)) continue;
+                var domains = allowSubdomains ? wildcardDomains : exactDomains;
+                bool hasPreviousDomain = allowSubdomains ? hasWildcardDomain : hasExactDomain;
+                if (hasPreviousDomain) domains.Append('|');
+                domains.Append(Regex.Escape(normalizedDomain));
+                if (allowSubdomains) hasWildcardDomain = true;
+                else hasExactDomain = true;
+            }
+            if (hasExactDomain) pattern.Append("(?:").Append(exactDomains).Append(')');
+            if (hasWildcardDomain) {
+                if (hasExactDomain) pattern.Append('|');
+                pattern.Append(@"(?:[^/?#:@]+\.)*(?:").Append(wildcardDomains).Append(')');
+            }
+            trustedUrlRegexPattern = hasExactDomain || hasWildcardDomain ?
+                pattern.Append(@")(?::\d+)?(?:[/?#]|$)").ToString() : "";
+            trustedUrlRegex = null;
+        }
     }
 
     internal delegate void ApplyTurstedUrl(TrustedUrlTypes type, ref string[] trustedUrlDomains);

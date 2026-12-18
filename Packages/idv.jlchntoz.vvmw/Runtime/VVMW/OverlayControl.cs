@@ -94,6 +94,7 @@ namespace JLChnToZ.VRC.VVMW {
         [SerializeField, HideInInspector, Resolve(nameof(desktopModeFullscreenOverlay))] AspectRatioFitter desktopModeFullscreenOverlayAspectFitter;
         [SerializeField, HideInInspector, Resolve(nameof(desktopModeFullscreenOverlay))] GameObject desktopModeFullscreenOverlayGO;
         [SerializeField, HideInInspector, BindUdonSharpEvent] LanguageManager languageManager;
+        [SerializeField] Material avproMaterial;
         Rect normalRect = new Rect(0, 0, 1, 1), flippedRect = new Rect(0, 1, 1, -1);
         bool vrMode, afterFirstRun, volumeChanging;
         VRCPlayerApi localPlayer;
@@ -353,8 +354,11 @@ namespace JLChnToZ.VRC.VVMW {
             desktopModeFullscreenOverlay.texture = texture;
             if (Utilities.IsValid(desktopModeFullscreenOverlayAspectFitter))
                 desktopModeFullscreenOverlayAspectFitter.aspectRatio = (float)texture.width / texture.height;
+            if (Utilities.IsValid(avproMaterial))
+                desktopModeFullscreenOverlay.material = core.IsAVPro ? avproMaterial : null;
 #if UNITY_STANDALONE_WIN
-            desktopModeFullscreenOverlay.uvRect = core.IsAVPro ? flippedRect : normalRect;
+            else
+                desktopModeFullscreenOverlay.uvRect = core.IsAVPro ? flippedRect : normalRect;
 #endif
             desktopModeFullscreenOverlayGO.SetActive(true);
             if (!wasVisible) desktopModeAnim.SetTrigger(fullscreenAnimKey);

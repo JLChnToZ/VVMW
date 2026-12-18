@@ -173,7 +173,7 @@ namespace JLChnToZ.VRC.VVMW {
 
 #if UNITY_EDITOR && !COMPILER_UDONSHARP
         protected override void PreProcess() {
-            if (Utilities.IsValid(applyTurstedUrl)) applyTurstedUrl(TrustedUrlTypes.ImageUrl, ref trustedUrlDomains);
+            ApplyTrustedUrlRegex(TrustedUrlTypes.ImageUrl);
         }
 #endif
     }

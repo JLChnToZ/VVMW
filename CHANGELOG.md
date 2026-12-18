@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+- Incorrect color space when displaying in fullscreen mode with AVPro video source
+
+### Changed
+- Updated trust URL detection mechanism for displaying error message
+
 ## 1.8.4-beta.0 - 2026-11-21
 ### Fixed
 - U# compiler error on Unity 6 (workaround for now)

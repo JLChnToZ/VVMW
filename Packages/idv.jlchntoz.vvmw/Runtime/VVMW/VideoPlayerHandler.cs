@@ -594,7 +594,7 @@ namespace JLChnToZ.VRC.VVMW {
             }
             isAvPro = urlType == TrustedUrlTypes.AVProDesktop;
             useSharedMaterial = isAvPro;
-            if (Utilities.IsValid(applyTurstedUrl)) applyTurstedUrl(urlType, ref trustedUrlDomains);
+            ApplyTrustedUrlRegex(urlType);
         }
 
         bool ApplyAVProSpeaker(AudioSource audioSource, int channelMode) {
