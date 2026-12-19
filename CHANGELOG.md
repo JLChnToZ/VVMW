@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## 1.8.4-beta.1 - 2026-12-19
 ### Fixed
 - Incorrect color space when displaying in fullscreen mode with AVPro video source
 
