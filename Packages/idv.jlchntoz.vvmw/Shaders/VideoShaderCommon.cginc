@@ -167,15 +167,23 @@ float3 readAVProTextureSuperSample(VIDEO_TEXTURE_SAMPLE_TYPE tex, float2 uv, flo
     ));
 }
 
+inline float estimateAspectRatioRaw(float3 dp1, float2 duv1, float3 dp2, float2 duv2) {
+    float3x3 r = mul(
+        float3x3(duv2.y, -duv1.y, 0, -duv2.x, duv1.x, 0, 0, 0, 0),
+        float3x3(dp1, dp2, 0, 0, 0)
+    );
+    float3 vw = r._11_12_13;
+    float3 vh = r._21_22_23;
+    return sqrt(dot(vw, vw) / dot(vh, vh));
+}
+
+inline float estimateAspectRatio(float3 p, float2 uv) {
+    return estimateAspectRatioRaw(ddx(p), ddx(uv), ddy(p), ddy(uv));
+}
+
 inline float estimateAspectRatio(float3 p1, float2 uv1, float3 p2, float2 uv2, float3 p3, float2 uv3) {
     float4 duv = float4(uv2, uv3) - uv1.xyxy;
-    float3x3 r = mul(
-        float3x3(duv.w, -duv.y, 0, -duv.z, duv.x, 0, 0, 0, 0),
-        float3x3(p2 - p1, p3 - p1, 0, 0, 0)
-    );
-    float3 c0 = r._11_12_13;
-    float3 c1 = r._21_22_23;
-    return sqrt(dot(c0, c0) / dot(c1, c1));
+    return estimateAspectRatioRaw(p2 - p1, duv.xy, p3 - p1, duv.zw);
 }
 
 float2 getUnstratchedUV(float2 uv, float4 texelSize, int sizeMode, float aspectRatio, float2 stereoExtend) {

@@ -8,7 +8,7 @@
         [Vector(Left X, Left Y, Right X, Right Y)] _StereoShift ("Stereo Shift", Vector) = (0, 0, 0, 0)
         [Vector(X, Y, Half Mode)] _StereoExtend ("Stereo Extend", Vector) = (1, 1, 0, 0)
         _AspectRatio ("Target Aspect Ratio", Float) = 1.777778
-        [Toggle(_ESTIMATE_ASPECT_RATIO)] _EstimateAspectRatio ("Auto Estimate (PC Only, Experimental)", Int) = 0
+        [Toggle(_ESTIMATE_ASPECT_RATIO)] _EstimateAspectRatio ("Auto Estimate (Experimental)", Int) = 0
         [Toggle(_SUPER_SAMPLE)] _SuperSample ("Super Sample", Int) = 0
         [Toggle(_)] _IsMirror ("Mirror Flip", Int) = 1
         [EnumMask(Direct Look, VR Handheld Camera, Desktop Handheld Camera, Screenshot, VR Mirror, VR Handheld Camera in Mirror, VR Face Mirror, VR Screenshot in Mirror, Desktop Mirror, Desktop Face Mirror, Desktop Handheld Camera in Mirror, Desktop Screenshot in Mirror)]
@@ -43,51 +43,6 @@
             "RenderType" = "Opaque"
             "VideoScreenFeatures" = "Brightness,AutoScale,Stereo"
         }
-        LOD 200
-        Pass {
-            Blend [_SrcBlend] [_DstBlend]
-            BlendOp [_BlendOp]
-            ZTest [_ZTest]
-            ZWrite [_ZWrite]
-            Stencil {
-                Ref [_StencilRef]
-                ReadMask [_StencilReadMask]
-                WriteMask [_StencilWriteMask]
-                Comp [_StencilFunc]
-                Pass [_StencilPass]
-                Fail [_StencilFail]
-                ZFail [_StencilZFail]
-            }
-            CGPROGRAM
-            #pragma vertex vert
-            #pragma fragment frag
-            #pragma geometry geom
-            #pragma target 4.0
-            #pragma exclude_renderers gles gles3 glcore metal
-
-            #pragma multi_compile_local_fragment _ _HAS_EMISSION_INTENSITY
-            #pragma multi_compile_local_fragment _ _ALPHA_CLIP
-            #pragma shader_feature_local_fragment _ _STEREO_DEBUG
-            #pragma shader_feature_local_fragment _ _SUPER_SAMPLE
-            #pragma shader_feature_local _ _ESTIMATE_ASPECT_RATIO
-            #pragma multi_compile_fog
-            #pragma multi_compile_instancing
-
-            #define GEOM_SUPPORT
-            #ifdef _SUPER_SAMPLE
-            #define ENFORCE_POINT_SAMPLING
-            #endif
-
-            #include "./VideoUnlit.cginc"
-            ENDCG
-        }
-    }
-    SubShader {
-        Name "Fallback"
-        Tags {
-            "RenderType" = "Opaque"
-            "VideoScreenFeatures" = "Brightness,AutoScale,Stereo"
-        }
         LOD 100
         Pass {
             Blend [_SrcBlend] [_DstBlend]
@@ -111,6 +66,7 @@
             #pragma multi_compile_local_fragment _ _ALPHA_CLIP
             #pragma shader_feature_local_fragment _ _STEREO_DEBUG
             #pragma shader_feature_local_fragment _ _SUPER_SAMPLE
+            #pragma shader_feature_local _ _ESTIMATE_ASPECT_RATIO
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
 
