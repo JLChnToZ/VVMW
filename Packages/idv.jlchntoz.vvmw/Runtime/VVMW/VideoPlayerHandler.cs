@@ -46,6 +46,7 @@ namespace JLChnToZ.VRC.VVMW {
         int texturePropertyID, speedParameterID;
         bool isRealTimeProtocol;
         bool afterFirstRun;
+        bool shouldPollPlaying;
         float playbackSpeed = 1, actualPlaybackSpeed = 1;
         VRCUrl loadedUrl;
 
@@ -190,6 +191,7 @@ namespace JLChnToZ.VRC.VVMW {
 
         void OnDisable() {
             if (isActive) videoPlayer.Stop();
+            shouldPollPlaying = false;
         }
 
 #if COMPILER_UDONSHARP
@@ -342,6 +344,7 @@ namespace JLChnToZ.VRC.VVMW {
         override void Play() {
             if (!isActive) return;
             videoPlayer.Play();
+            shouldPollPlaying = true;
             OnVideoPlay();
         }
 
@@ -353,6 +356,7 @@ namespace JLChnToZ.VRC.VVMW {
         override void Pause() {
             if (!isActive) return;
             videoPlayer.Pause();
+            shouldPollPlaying = false;
             OnVideoPause();
         }
 
@@ -364,6 +368,7 @@ namespace JLChnToZ.VRC.VVMW {
         override void Stop() {
             if (!isActive) return;
             videoPlayer.Stop();
+            shouldPollPlaying = false;
             if (isRealTimeProtocol) {
                 isRealTimeProtocol = false;
                 loadedUrl = currentUrl = VRCUrl.Empty;
@@ -415,7 +420,13 @@ namespace JLChnToZ.VRC.VVMW {
 #endif
 
         public override void OnVideoPlay() {
+            if (!videoPlayer.IsPlaying) {
+                // Quirks in Quest: sometimes IsPlaying returns false immediately after play is called.
+                if (shouldPollPlaying) SendCustomEventDelayedFrames(nameof(OnVideoPlay), 0);
+                return;
+            }
             isPaused = false;
+            shouldPollPlaying = false;
             if (!isActive) return;
             BlitBufferScreen();
             core.OnVideoPlay();
@@ -427,6 +438,7 @@ namespace JLChnToZ.VRC.VVMW {
 
         public override void OnVideoPause() {
             isPaused = true;
+            shouldPollPlaying = false;
             if (!isActive) return;
             core.OnVideoPause();
         }
@@ -441,6 +453,7 @@ namespace JLChnToZ.VRC.VVMW {
             //    its IsPlaying flag doesn't change to false even it reaches the end,
             //    so we have to stop it manually.
             if (videoPlayer.IsPlaying) videoPlayer.Stop();
+            shouldPollPlaying = false;
             isPaused = false;
             isReady = false;
             if (!isActive) return;

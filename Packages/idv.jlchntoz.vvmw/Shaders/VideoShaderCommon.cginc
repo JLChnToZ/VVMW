@@ -9,6 +9,13 @@
 #ifndef VIDEO_SHADER_COMMON_INCLUDED
 #define VIDEO_SHADER_COMMON_INCLUDED
 
+// Quirk on iOS: the AVPro texture output differs in Y-axis orientation compared to other platforms.
+#ifdef SHADER_API_METAL
+    #define VVMW_AVPRO_FLIP_Y 0
+#else
+    #define VVMW_AVPRO_FLIP_Y UNITY_UV_STARTS_AT_TOP
+#endif
+
 #include "UnityCG.cginc"
 
 #if defined(ENFORCE_POINT_SAMPLING) && !defined(SHADER_TARGET_SURFACE_ANALYSIS)
@@ -34,7 +41,7 @@ inline half4 readVideoTextureMip(VIDEO_TEXTURE_SAMPLE_TYPE videoTex, float2 uv, 
 }
 
 inline half4 readAVProTextureMip(VIDEO_TEXTURE_SAMPLE_TYPE videoTex, float2 uv, float mipLevel) {
-    #if UNITY_UV_STARTS_AT_TOP
+    #if VVMW_AVPRO_FLIP_Y
         uv.y = 1 - uv.y;
     #endif
     half4 c = readVideoTextureMip(videoTex, uv, mipLevel);
@@ -150,7 +157,7 @@ float3 readVideoTextureSuperSample(VIDEO_TEXTURE_SAMPLE_TYPE tex, float2 uv, flo
 }
 
 float3 readAVProTextureSuperSample(VIDEO_TEXTURE_SAMPLE_TYPE tex, float2 uv, float4 texelSize) {
-    #if UNITY_UV_STARTS_AT_TOP
+    #if VVMW_AVPRO_FLIP_Y
         uv.y = 1 - uv.y;
     #endif
     #ifdef ENFORCE_POINT_SAMPLING

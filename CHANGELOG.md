@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+- UI stucked on resume playing on Quest/Android [#100](https://github.com/JLChnToZ/VVMW/issues/100)
+- Screen flipped when AVPro been used in iOS [#101](https://github.com/JLChnToZ/VVMW/issues/101)
+
 ### Changed
 - Aspect ration runtime estimation method in shader updated.
 
