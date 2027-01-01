@@ -92,7 +92,15 @@ namespace JLChnToZ.VRC.VVMW {
 #else
         internal protected
 #endif
-        override float Duration => isRealTimeProtocol ? float.PositiveInfinity : videoPlayer.GetDuration();
+        override float Duration {
+            get {
+                if (isRealTimeProtocol) return float.PositiveInfinity;
+                if (!IsReady) return 0;
+                float duration = videoPlayer.GetDuration();
+                if (duration > 0 && !float.IsInfinity(duration)) return duration;
+                return float.PositiveInfinity;
+            }
+        }
 
 #if COMPILER_UDONSHARP
         public
@@ -293,9 +301,11 @@ namespace JLChnToZ.VRC.VVMW {
             bool skip = !reload &&
                 !VRCUrl.IsNullOrEmpty(currentUrl) &&
                 currentUrl.Equals(url) &&
-                IsReady &&
-                videoPlayer.GetDuration() != 0 &&
-                !float.IsInfinity(videoPlayer.GetDuration());
+                IsReady;
+            if (skip) {
+                float duration = videoPlayer.GetDuration();
+                skip = duration > 0 && !float.IsInfinity(duration);
+            }
             currentUrl = url;
             isRealTimeProtocol = IsRealTimeProtocol(url);
             isPaused = false;
@@ -394,7 +404,7 @@ namespace JLChnToZ.VRC.VVMW {
             }
             if (!isRealTimeProtocol) {
                 float duration = videoPlayer.GetDuration();
-                if (duration <= 0 || float.IsInfinity(duration)) {
+                if (duration <= 0 || float.IsInfinity(duration) || float.IsNaN(duration)) {
                     isRealTimeProtocol = true;
                     if (isAvPro && playbackSpeed != 1) {
                         LoadUrl();

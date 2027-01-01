@@ -24,6 +24,9 @@
         [Toggle(_BAKERY_SHNONLINEAR)] _SHNonLinear ("Non-Linear SH", Int) = 0
     }
     SubShader {
+        PackageRequirements {
+            "idv.jlchntoz.vrchybridgi"
+        }
         Tags {
             "RenderType" = "Opaque"
             "VideoScreenFeatures" = "Brightness,AutoScale,Stereo"

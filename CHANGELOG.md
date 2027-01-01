@@ -9,9 +9,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Fixed
 - UI stucked on resume playing on Quest/Android [#100](https://github.com/JLChnToZ/VVMW/issues/100)
 - Screen flipped when AVPro been used in iOS [#101](https://github.com/JLChnToZ/VVMW/issues/101)
+- Exception thrown on attempt to get duration from not yet ready backend. [#99](https://github.com/JLChnToZ/VVMW/issues/99)
 
 ### Changed
 - Aspect ration runtime estimation method in shader updated.
+- Experimentally added fallback flow to video screen Hybrid GI shader variant.
 
 ## 1.8.4-beta.1 - 2026-12-19
 ### Fixed
